@@ -1,0 +1,752 @@
+/* Tamil Voice Prompt Typer - Isolated Shadow DOM Stylesheet */
+
+:host {
+  all: initial;
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  pointer-events: none;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Noto Sans Tamil', 'Latha', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* Keyframe Animations */
+@keyframes tvt-wave {
+  0%, 100% {
+    transform: scaleY(0.32);
+    opacity: 0.65;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes tvt-pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.55), 0 6px 20px rgba(0, 0, 0, 0.4);
+  }
+  70% {
+    box-shadow: 0 0 0 8px rgba(239, 68, 68, 0), 0 6px 22px rgba(220, 38, 38, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(239, 68, 68, 0), 0 6px 20px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* ====================================================
+   Floating Split-Pill Capsule (1-Click Mic + Mode Pill)
+   ==================================================== */
+#tvt-capsule {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  display: inline-flex;
+  align-items: center;
+  height: 36px;
+  padding: 3px;
+  gap: 2px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.92);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35), 0 1px 2px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.92);
+  transition: opacity 0.16s ease, transform 0.16s ease, visibility 0.16s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+
+#tvt-capsule.is-visible {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1);
+}
+
+#tvt-capsule.is-dragging {
+  cursor: grabbing;
+  transition: none;
+  transform: scale(1.04);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.48);
+}
+
+#tvt-capsule.mode-ta {
+  border-color: rgba(249, 115, 22, 0.48);
+}
+
+#tvt-capsule.mode-en {
+  border-color: rgba(56, 189, 248, 0.48);
+}
+
+#tvt-capsule.mode-tanglish {
+  border-color: rgba(168, 85, 247, 0.52);
+}
+
+#tvt-capsule.is-listening {
+  border-color: rgba(239, 68, 68, 0.85);
+  animation: tvt-pulse-ring 1.6s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+/* Primary 1-Click Mic Button */
+#tvt-mic-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: #0f766e;
+  color: #ffffff;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.18s ease, transform 0.14s ease;
+  flex-shrink: 0;
+}
+
+#tvt-mic-btn:hover {
+  background: #0d9488;
+  transform: scale(1.05);
+}
+
+#tvt-mic-btn:active {
+  transform: scale(0.95);
+}
+
+#tvt-capsule.mode-ta #tvt-mic-btn {
+  background: linear-gradient(135deg, #f97316, #ea580c);
+}
+
+#tvt-capsule.mode-en #tvt-mic-btn {
+  background: linear-gradient(135deg, #0ea5e9, #2563eb);
+}
+
+#tvt-capsule.mode-tanglish #tvt-mic-btn {
+  background: linear-gradient(135deg, #a855f7, #7c3aed);
+}
+
+#tvt-capsule.is-listening #tvt-mic-btn {
+  background: linear-gradient(135deg, #ef4444, #dc2626);
+}
+
+#tvt-mic-btn svg {
+  width: 15px;
+  height: 15px;
+  display: block;
+  pointer-events: none;
+}
+
+/* Language Mode Selector Pill inside Capsule */
+#tvt-mode-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 28px;
+  padding: 0 7px 0 6px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+#tvt-mode-btn:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+#tvt-mode-btn svg {
+  width: 11px;
+  height: 11px;
+  opacity: 0.78;
+  pointer-events: none;
+  transition: transform 0.16s ease;
+}
+
+#tvt-capsule.menu-open #tvt-mode-btn svg {
+  transform: rotate(180deg);
+}
+
+/* Inline Close Button inside Capsule */
+#tvt-dismiss-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin-left: 1px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  outline: none;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+#tvt-dismiss-btn:hover {
+  background: rgba(239, 68, 68, 0.22);
+  color: #f87171;
+}
+
+#tvt-dismiss-btn:active {
+  transform: scale(0.92);
+}
+
+#tvt-capsule.is-dragging #tvt-dismiss-btn {
+  pointer-events: none;
+}
+
+/* ====================================================
+   Live Transcription Floating Pill
+   ==================================================== */
+#tvt-live-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483646;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  max-width: 440px;
+  min-width: 210px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.55), 0 0 14px rgba(56, 189, 248, 0.14);
+  color: #f8fafc;
+  font-size: 13px;
+  line-height: 1.4;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.95) translateY(4px);
+  transition: opacity 0.18s ease, transform 0.18s ease, visibility 0.18s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#tvt-live-bar.is-visible {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1) translateY(0);
+}
+
+/* Audio Wave Equalizer */
+.tvt-wave {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5px;
+  height: 18px;
+  width: 18px;
+  flex-shrink: 0;
+}
+
+.tvt-wave-bar {
+  width: 3px;
+  height: 16px;
+  border-radius: 2px;
+  background: #38bdf8;
+  transform-origin: center;
+  animation: tvt-wave 0.85s ease-in-out infinite;
+}
+
+.tvt-wave-bar:nth-child(2) { animation-delay: 0.14s; }
+.tvt-wave-bar:nth-child(3) { animation-delay: 0.28s; }
+.tvt-wave-bar:nth-child(4) { animation-delay: 0.42s; }
+
+#tvt-live-bar.mode-ta .tvt-wave-bar { background: #fb923c; }
+#tvt-live-bar.mode-en .tvt-wave-bar { background: #38bdf8; }
+#tvt-live-bar.mode-tanglish .tvt-wave-bar { background: #c084fc; }
+
+.tvt-live-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 110px;
+  max-width: 310px;
+}
+
+.tvt-live-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+#tvt-live-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #38bdf8;
+}
+
+#tvt-live-bar.mode-ta #tvt-live-label { color: #fb923c; }
+#tvt-live-bar.mode-en #tvt-live-label { color: #38bdf8; }
+#tvt-live-bar.mode-tanglish #tvt-live-label { color: #c084fc; }
+
+#tvt-live-text {
+  color: #e2e8f0;
+  font-size: 13px;
+  white-space: normal;
+  word-break: break-word;
+  max-height: 54px;
+  overflow: hidden;
+}
+
+.tvt-final {
+  color: #f8fafc;
+  font-weight: 500;
+}
+
+.tvt-interim {
+  color: #7dd3fc;
+  font-style: italic;
+}
+
+.tvt-placeholder {
+  color: #94a3b8;
+  font-style: italic;
+  font-size: 12px;
+}
+
+.tvt-live-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+
+.tvt-live-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  border-radius: 8px;
+  background: rgba(30, 41, 59, 0.8);
+  color: #cbd5e1;
+  cursor: pointer;
+  outline: none;
+  transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+
+.tvt-live-btn:hover:not(:disabled) {
+  background: rgba(51, 65, 85, 0.95);
+  color: #ffffff;
+  border-color: rgba(148, 163, 184, 0.4);
+}
+
+.tvt-live-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.tvt-live-btn.btn-stop:hover {
+  background: #dc2626;
+  border-color: #ef4444;
+  color: #ffffff;
+}
+
+.tvt-live-btn svg {
+  width: 13px;
+  height: 13px;
+  pointer-events: none;
+}
+
+/* ====================================================
+   Language & Quick Settings Popover Menu
+   ==================================================== */
+#tvt-lang-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  width: 304px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.97);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 18px 40px -6px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.94) translateY(6px);
+  transition: opacity 0.16s cubic-bezier(0.16, 1, 0.3, 1), transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.16s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#tvt-lang-menu.is-visible {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: scale(1) translateY(0);
+}
+
+.tvt-menu-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.tvt-menu-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: #e2e8f0;
+  text-transform: uppercase;
+}
+
+.tvt-menu-title svg {
+  width: 14px;
+  height: 14px;
+  color: #38bdf8;
+}
+
+.tvt-menu-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.tvt-menu-close:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.tvt-menu-options {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tvt-lang-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: rgba(30, 41, 59, 0.62);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+  cursor: pointer;
+  outline: none;
+  text-align: left;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.14s ease, box-shadow 0.15s ease;
+}
+
+.tvt-lang-card:hover {
+  background: rgba(51, 65, 85, 0.8);
+  border-color: rgba(148, 163, 184, 0.34);
+  transform: translateY(-1px);
+}
+
+.tvt-lang-card:focus-visible {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
+}
+
+.tvt-card-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 13px;
+  color: #ffffff;
+  flex-shrink: 0;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.tvt-icon-ta { background: linear-gradient(135deg, #f97316, #ea580c); }
+.tvt-icon-en { background: linear-gradient(135deg, #38bdf8, #0284c7); }
+.tvt-icon-tanglish { background: linear-gradient(135deg, #c084fc, #9333ea); }
+
+.tvt-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.tvt-card-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f1f5f9;
+  line-height: 1.25;
+}
+
+.tvt-card-desc {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-top: 2px;
+  line-height: 1.25;
+}
+
+.tvt-key-badge {
+  font-size: 9.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  color: #cbd5e1;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 600;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.tvt-lang-card.is-active {
+  background: rgba(30, 41, 59, 0.96);
+}
+
+.tvt-lang-card.card-ta.is-active {
+  border-color: #f97316;
+  box-shadow: 0 0 14px rgba(249, 115, 22, 0.22);
+}
+
+.tvt-lang-card.card-en.is-active {
+  border-color: #38bdf8;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.22);
+}
+
+.tvt-lang-card.card-tanglish.is-active {
+  border-color: #c084fc;
+  box-shadow: 0 0 14px rgba(192, 132, 252, 0.24);
+}
+
+.tvt-card-check {
+  display: none;
+  width: 15px;
+  height: 15px;
+  color: #10b981;
+  flex-shrink: 0;
+}
+
+.tvt-lang-card.is-active .tvt-card-check {
+  display: block;
+}
+
+/* Tanglish Sub-Format Pills */
+.tvt-subformat {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tvt-subformat-label {
+  font-size: 10px;
+  color: #94a3b8;
+  font-weight: 600;
+}
+
+.tvt-pills {
+  display: flex;
+  gap: 3px;
+  padding: 2px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.65);
+  border: 1px solid rgba(148, 163, 184, 0.14);
+}
+
+.tvt-pill {
+  padding: 3px 7px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.tvt-pill:hover {
+  color: #ffffff;
+}
+
+.tvt-pill.is-active {
+  background: #9333ea;
+  color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+/* Quick Toggle Chips Row */
+.tvt-quick-toggles {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+}
+
+.tvt-toggle-chip {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  background: rgba(30, 41, 59, 0.55);
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.tvt-toggle-chip:hover {
+  border-color: rgba(148, 163, 184, 0.4);
+  color: #e2e8f0;
+}
+
+.tvt-toggle-chip.is-on {
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.48);
+  color: #6ee7b7;
+}
+
+.tvt-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #64748b;
+}
+
+.tvt-toggle-chip.is-on .tvt-dot {
+  background: #10b981;
+}
+
+/* Footer */
+.tvt-menu-footer {
+  margin-top: 9px;
+  padding-top: 7px;
+  border-top: 1px solid rgba(148, 163, 184, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 10.5px;
+  color: #64748b;
+}
+
+.tvt-footer-link {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #94a3b8;
+  font-family: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.tvt-footer-link:hover {
+  color: #f87171;
+}
+
+/* ====================================================
+   Toast Notifications
+   ==================================================== */
+#tvt-toast {
+  position: fixed;
+  bottom: 22px;
+  right: 22px;
+  z-index: 2147483647;
+  max-width: 400px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+  color: #f8fafc;
+  font-size: 13px;
+  line-height: 1.48;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+  cursor: pointer;
+}
+
+#tvt-toast.is-visible {
+  pointer-events: auto;
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+#tvt-toast.toast-error {
+  background: rgba(127, 29, 29, 0.97);
+  border-color: rgba(239, 68, 68, 0.7);
+}
+
+#tvt-toast.toast-success {
+  background: rgba(6, 78, 59, 0.97);
+  border-color: rgba(16, 185, 129, 0.6);
+}

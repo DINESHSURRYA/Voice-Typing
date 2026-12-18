@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tamil Voice Prompt Typer</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2.5" width="6" height="11.5" rx="3"></rect>
+            <path d="M5 11a7 7 0 0 0 14 0"></path>
+            <line x1="12" y1="18" x2="12" y2="21.5"></line>
+            <line x1="8.5" y1="21.5" x2="15.5" y2="21.5"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">Tamil Voice Typer</h1>
+          <span class="brand-sub">தமிழ் · English · Tanglish</span>
+        </div>
+      </div>
+      <label class="switch" title="Enable or disable extension globally">
+        <input type="checkbox" id="global-enabled" checked>
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <!-- Active Site Status Bar -->
+    <section class="site-bar" id="site-bar">
+      <div class="site-top-row">
+        <div class="site-info">
+          <span class="status-dot" id="site-status-dot"></span>
+          <span class="site-host" id="site-host">Checking tab...</span>
+        </div>
+        <button type="button" class="btn-mini btn-ghost" id="btn-toggle-site" disabled>Disable</button>
+      </div>
+      <div class="site-actions">
+        <button type="button" class="btn-mini btn-primary" id="btn-toggle-mic" disabled>Start Mic</button>
+        <button type="button" class="btn-mini btn-accent" id="btn-toggle-capsule" disabled>Show on Page</button>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs" role="tablist">
+      <button type="button" class="tab is-active" data-tab="mode" role="tab" aria-selected="true">Mode</button>
+      <button type="button" class="tab" data-tab="settings" role="tab" aria-selected="false">Settings</button>
+      <button type="button" class="tab" data-tab="dict" role="tab" aria-selected="false">Dictionary</button>
+      <button type="button" class="tab" data-tab="cmds" role="tab" aria-selected="false">Commands</button>
+    </nav>
+
+    <!-- TAB 1: Mode & Dialects -->
+    <main class="tab-panel is-active" id="panel-mode">
+      <div class="mode-list">
+        <button type="button" class="mode-card card-ta" data-mode="ta">
+          <div class="mode-icon icon-ta">அ</div>
+          <div class="mode-meta">
+            <div class="mode-name">தமிழ் (Tamil)</div>
+            <div class="mode-desc">Full native Tamil script dictation</div>
+          </div>
+          <span class="mode-check">✓</span>
+        </button>
+
+        <button type="button" class="mode-card card-en" data-mode="en">
+          <div class="mode-icon icon-en">EN</div>
+          <div class="mode-meta">
+            <div class="mode-name">English</div>
+            <div class="mode-desc">Full English voice typing</div>
+          </div>
+          <span class="mode-check">✓</span>
+        </button>
+
+        <div class="mode-card card-tanglish" data-mode="tanglish" role="button" tabindex="0">
+          <div class="mode-icon icon-tanglish">த+E</div>
+          <div class="mode-meta">
+            <div class="mode-name">Tanglish (தங்கிலீஷ்)</div>
+            <div class="mode-desc">Smart Tamil + English loanword converter</div>
+            <div class="subformat-row">
+              <button type="button" class="sub-pill" data-format="mixed">தமிழ் + EN</button>
+              <button type="button" class="sub-pill" data-format="roman">abc Roman</button>
+            </div>
+          </div>
+          <span class="mode-check">✓</span>
+        </div>
+      </div>
+
+      <div class="dialect-grid">
+        <label class="field">
+          <span class="field-label">Tamil Region</span>
+          <select id="tamil-dialect">
+            <option value="ta-IN">India (ta-IN)</option>
+            <option value="ta-SG">Singapore (ta-SG)</option>
+            <option value="ta-MY">Malaysia (ta-MY)</option>
+            <option value="ta-LK">Sri Lanka (ta-LK)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span class="field-label">English Accent</span>
+          <select id="english-dialect">
+            <option value="en-IN">India (en-IN)</option>
+            <option value="en-US">US (en-US)</option>
+            <option value="en-GB">UK (en-GB)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="shortcut-bar">
+        <span><kbd>Ctrl+Shift+Y</kbd> Mic · <kbd>Alt+Shift+L</kbd> Lang</span>
+        <button type="button" class="link-btn" id="btn-shortcuts">Customize</button>
+      </div>
+    </main>
+
+    <!-- TAB 2: Settings -->
+    <section class="tab-panel" id="panel-settings">
+      <div class="setting-list">
+        <label class="setting-row">
+          <div>
+            <div class="setting-title">Voice Commands</div>
+            <div class="setting-desc">Say punctuation, new line, undo, or stop</div>
+          </div>
+          <span class="switch">
+            <input type="checkbox" id="opt-voice-cmds">
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <div class="setting-title">Smart Auto-Spacing</div>
+            <div class="setting-desc">Automatically space between phrases &amp; punctuation</div>
+          </div>
+          <span class="switch">
+            <input type="checkbox" id="opt-auto-space">
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <div class="setting-title">Floating Mic Capsule</div>
+            <div class="setting-desc">Show compact floating mic near focused text boxes</div>
+          </div>
+          <span class="switch">
+            <input type="checkbox" id="opt-show-fab">
+            <span class="slider"></span>
+          </span>
+        </label>
+
+        <label class="setting-row">
+          <div>
+            <div class="setting-title">Live Transcript Preview</div>
+            <div class="setting-desc">Display real-time interim words &amp; undo bar</div>
+          </div>
+          <span class="switch">
+            <input type="checkbox" id="opt-show-live">
+            <span class="slider"></span>
+          </span>
+        </label>
+      </div>
+
+      <div class="disabled-sites-box">
+        <div class="section-heading">Disabled Websites</div>
+        <div class="chip-list" id="disabled-sites-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Custom Tanglish Dictionary -->
+    <section class="tab-panel" id="panel-dict">
+      <p class="hint-text">Add custom Tamil → English words for Tanglish mode (names, tech terms, project names).</p>
+      <form class="dict-form" id="dict-form">
+        <input type="text" id="dict-tamil" placeholder="தமிழ் (e.g. கிளாட்)" required autocomplete="off">
+        <input type="text" id="dict-english" placeholder="English (e.g. Claude)" required autocomplete="off">
+        <button type="submit" class="btn-add">Add</button>
+      </form>
+      <div class="dict-list" id="dict-list"></div>
+    </section>
+
+    <!-- TAB 4: Voice Commands Cheat Sheet -->
+    <section class="tab-panel" id="panel-cmds">
+      <div class="cmd-group">
+        <div class="section-heading">Punctuation &amp; Formatting</div>
+        <div class="cmd-grid">
+          <div class="cmd-item"><code>full stop</code> / <code>முற்றுப்புள்ளி</code><span>.</span></div>
+          <div class="cmd-item"><code>comma</code> / <code>காற்புள்ளி</code><span>,</span></div>
+          <div class="cmd-item"><code>question mark</code> / <code>கேள்விக்குறி</code><span>?</span></div>
+          <div class="cmd-item"><code>exclamation mark</code> / <code>ஆச்சரியக்குறி</code><span>!</span></div>
+          <div class="cmd-item"><code>new line</code> / <code>புதிய வரி</code><span>↵</span></div>
+          <div class="cmd-item"><code>new paragraph</code> / <code>புதிய பத்தி</code><span>↵↵</span></div>
+        </div>
+      </div>
+
+      <div class="cmd-group">
+        <div class="section-heading">Editing &amp; Control (Standalone)</div>
+        <div class="cmd-grid">
+          <div class="cmd-item"><code>undo</code> / <code>அதை அழி</code><span>Undo phrase</span></div>
+          <div class="cmd-item"><code>delete last word</code> / <code>கடைசி வார்த்தை அழி</code><span>Del word</span></div>
+          <div class="cmd-item"><code>clear all text</code> / <code>எல்லாம் அழி</code><span>Clear box</span></div>
+          <div class="cmd-item"><code>stop listening</code> / <code>மைக் நிறுத்து</code><span>Stop mic</span></div>
+          <div class="cmd-item"><code>தமிழ் / இங்கிலீஷ் / தங்கிலீஷ் மோடு</code><span>Switch lang</span></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
